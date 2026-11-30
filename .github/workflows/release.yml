@@ -24,24 +24,48 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libadwaita-1-dev libgtk-4-dev dpkg-dev
 
-      - name: Build
-        run: make clean && make
-
-      - name: Smoke test CLI & packaging
+      - name: Resolve version
+        id: ver
         run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            EXACT=$(git tag --points-at HEAD 'v*' | head -n 1 || true)
+            if [ -n "$EXACT" ]; then
+              TAG="$EXACT"
+            else
+              LATEST=$(git tag -l 'v*' --sort=-v:refname | head -n 1 || true)
+              if [[ "$LATEST" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+                TAG="v${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+              else
+                TAG="v1.0.0"
+              fi
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build & test
+        run: |
+          make clean && make APP_VERSION="${{ steps.ver.outputs.tag }}"
           ./app2deb --version
           ./app2deb --help
-          make deb
+          make deb APP_VERSION="${{ steps.ver.outputs.tag }}"
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, skipping."
+            exit 0
+          fi
           ARCH=$(dpkg --print-architecture)
-          TAR="app2deb_${GITHUB_REF_NAME#v}_linux_${ARCH}.tar.gz"
+          TAR="app2deb_${TAG#v}_linux_${ARCH}.tar.gz"
           tar -czf "$TAR" app2deb data/local.app2deb.gui.desktop data/app2deb.svg README.md
           sha256sum *.deb "$TAR" > SHA256SUMS.txt
-          gh release create "${GITHUB_REF_NAME}" *.deb "$TAR" SHA256SUMS.txt \
-            --title "${GITHUB_REF_NAME}" \
+          gh release create "$TAG" *.deb "$TAR" SHA256SUMS.txt \
+            --target "${GITHUB_SHA}" \
+            --title "$TAG" \
             --generate-notes

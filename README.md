@@ -20,5 +20,6 @@ app2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--out DIR] <file.AppImage
 ## Versioning & Auto Release
 
 Version is derived from git tags (`APP_VERSION` via `git describe --tags --always`).
-Pushing a `v*` tag (e.g. `v1.0.0`) triggers [release.yml](.github/workflows/release.yml)
-to publish a GitHub Release with `.deb`, `.tar.gz`, and `SHA256SUMS.txt`.
+Every push to `main` triggers [release.yml](.github/workflows/release.yml) to auto-bump
+the patch `v*` tag, build `.deb` + `.tar.gz` + `SHA256SUMS.txt`, and publish a GitHub Release.
+Pushing an explicit `v*` tag (e.g. `v1.1.0`) uses that tag directly.
