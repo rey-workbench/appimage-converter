@@ -58,18 +58,14 @@ static void show_confirm(AppState *s, const char *pkg, const char *title, const 
 
 static void on_launch_clicked(GtkButton *btn, gpointer data) {
     (void)btn; PkgBtnCtx *c = data;
-    char *pat = g_strdup_printf("/opt/%s/", c->pkg);
-    char *argv[] = {"pgrep", "-f", pat, NULL};
-    int status = 1;
-    gboolean ok = g_spawn_sync(NULL, argv, NULL,
-        G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
-        NULL, NULL, NULL, NULL, &status, NULL);
+    char *pat = g_strdup_printf("/opt/%s/", c->pkg), *argv[] = {"pgrep", "-f", pat, NULL};
+    int st = 1;
+    gboolean ok = g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
+        NULL, NULL, NULL, NULL, &st, NULL);
     g_free(pat);
-    if (ok && status == 0)
-        show_confirm(c->state, c->pkg, "App Already Running",
-            "\"%s\" is already running. Restart it?", "restart", "Restart", ADW_RESPONSE_SUGGESTED);
-    else
-        spawn_pkg_app(c->state, c->pkg);
+    if (ok && st == 0) show_confirm(c->state, c->pkg, "App Already Running",
+        "\"%s\" is already running. Restart it?", "restart", "Restart", ADW_RESPONSE_SUGGESTED);
+    else spawn_pkg_app(c->state, c->pkg);
 }
 
 static void on_uninstall_clicked(GtkButton *btn, gpointer data) {
@@ -78,10 +74,13 @@ static void on_uninstall_clicked(GtkButton *btn, gpointer data) {
         "\"%s\" will be permanently removed via apt-get purge.", "purge", "Remove", ADW_RESPONSE_DESTRUCTIVE);
 }
 
+static void on_upd_clicked(GtkButton *btn, gpointer data) {
+    (void)btn; PkgBtnCtx *c = data; ui_installed_pick_update(c->state, c->pkg);
+}
+
 static void add_row_btn(AppState *s, GtkWidget *row, const char *pkg, GtkWidget *btn, GCallback cb) {
     gtk_widget_set_valign(btn, GTK_ALIGN_CENTER);
-    PkgBtnCtx *ctx = g_new0(PkgBtnCtx, 1);
-    ctx->state = s; ctx->pkg = g_strdup(pkg);
+    PkgBtnCtx *ctx = g_new0(PkgBtnCtx, 1); ctx->state = s; ctx->pkg = g_strdup(pkg);
     g_signal_connect_data(btn, "clicked", cb, ctx, on_pkg_ctx_free, 0);
     adw_action_row_add_suffix(ADW_ACTION_ROW(row), btn);
 }
@@ -90,11 +89,11 @@ void ui_installed_add_row_actions(AppState *s, GtkWidget *row, const char *pkg) 
     char *bin = g_strdup_printf("/usr/bin/%s", pkg);
     if (g_file_test(bin, G_FILE_TEST_IS_EXECUTABLE)) {
         GtkWidget *b = gtk_button_new_from_icon_name("media-playback-start-symbolic");
-        gtk_widget_set_tooltip_text(b, "Launch");
-        add_row_btn(s, row, pkg, b, G_CALLBACK(on_launch_clicked));
+        gtk_widget_set_tooltip_text(b, "Launch"); add_row_btn(s, row, pkg, b, G_CALLBACK(on_launch_clicked));
     }
     g_free(bin);
-    GtkWidget *rm = gtk_button_new_with_label("Remove");
-    gtk_widget_add_css_class(rm, "destructive-action");
+    GtkWidget *up = gtk_button_new_from_icon_name("software-update-available-symbolic");
+    gtk_widget_set_tooltip_text(up, "Update from AppImage"); add_row_btn(s, row, pkg, up, G_CALLBACK(on_upd_clicked));
+    GtkWidget *rm = gtk_button_new_with_label("Remove"); gtk_widget_add_css_class(rm, "destructive-action");
     add_row_btn(s, row, pkg, rm, G_CALLBACK(on_uninstall_clicked));
 }

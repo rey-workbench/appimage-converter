@@ -57,32 +57,28 @@ char *deb_installed_version(const char *pkg) {
     return ver;
 }
 
+int deb_uninstall_sync(const char *pkg, char **out_msg, char **out_log) {
+    char *argv[] = {"pkexec", "apt-get", "purge", "-y", (char *)pkg, NULL};
+    char *out = NULL, *err = NULL; int status = 0; GError *gerr = NULL;
+    gboolean ok = g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, &out, &err, &status, &gerr);
+    int rc = (!ok || status != 0) ? 1 : 0;
+    if (out_log) *out_log = g_strdup_printf("%s%s%s", out ? out : "", (out && err) ? "\n" : "", err ? err : "");
+    if (out_msg) {
+        const char *reason = gerr ? gerr->message : (err && *err ? err : "Exit error");
+        *out_msg = rc ? g_strdup_printf("Failed to remove %s: %s", pkg, reason)
+                      : g_strdup_printf("Package %s removed.", pkg);
+    }
+    g_clear_error(&gerr); g_free(out); g_free(err);
+    return rc;
+}
+
 static gpointer uninstall_thread(gpointer data) {
     UninstallArgs *a = data;
     a->cb(a->user_data, TRUE, "Removing package...", -1.0, NULL);
-    char *argv[] = {"pkexec", "apt-get", "purge", "-y", a->pkg, NULL};
-    char *out = NULL, *err = NULL;
-    int status = 0;
-    GError *gerr = NULL;
-    gboolean ok = g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL,
-                               &out, &err, &status, &gerr);
-    char *log = g_strdup_printf("%s%s%s", out ? out : "", (out && err) ? "\n" : "", err ? err : "");
-    if (!ok || status != 0) {
-        const char *reason = gerr ? gerr->message : (err && *err ? err : "Exit error");
-        char *msg = g_strdup_printf("Failed to remove %s: %s", a->pkg, reason);
-        a->cb(a->user_data, FALSE, msg, 0.0, log);
-        g_free(msg);
-    } else {
-        char *msg = g_strdup_printf("Package %s removed.", a->pkg);
-        a->cb(a->user_data, FALSE, msg, 1.0, log);
-        g_free(msg);
-    }
-    g_clear_error(&gerr);
-    g_free(log);
-    g_free(out);
-    g_free(err);
-    g_free(a->pkg);
-    g_free(a);
+    char *msg = NULL, *log = NULL;
+    int rc = deb_uninstall_sync(a->pkg, &msg, &log);
+    a->cb(a->user_data, FALSE, msg, rc == 0 ? 1.0 : 0.0, log);
+    g_free(msg); g_free(log); g_free(a->pkg); g_free(a);
     return NULL;
 }
 

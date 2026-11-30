@@ -43,10 +43,25 @@ deb: $(TARGET)
 	printf "Package: appimage2deb\nVersion: %s\nSection: utils\nPriority: optional\nArchitecture: %s\nDepends: libadwaita-1-0, libgtk-4-1\nMaintainer: rey-workbench <noreply@github.com>\nDescription: Convert AppImage packages to Debian .deb\n" "$$VER" "$$ARCH" > "$$STAGE/DEBIAN/control"; \
 	dpkg-deb --root-owner-group -Zzstd -z1 --build "$$STAGE" "appimage2deb_$${VER}_$${ARCH}.deb"
 
+install-watch:
+	mkdir -p ~/.config/systemd/user
+	printf '[Unit]\nDescription=appimage2deb AppImage Watcher\n\n[Service]\nExecStart=/usr/bin/$(TARGET) --watch\nRestart=on-failure\n\n[Install]\nWantedBy=default.target\n' > ~/.config/systemd/user/appimage2deb-watch.service
+	systemctl --user daemon-reload
+	systemctl --user enable --now appimage2deb-watch.service
+
+uninstall-watch:
+	systemctl --user disable --now appimage2deb-watch.service >/dev/null 2>&1 || true
+	rm -f ~/.config/systemd/user/appimage2deb-watch.service
+	systemctl --user daemon-reload
+
+asan:
+	$(MAKE) clean
+	$(MAKE) CFLAGS="-O1 -g -Wall -Wextra -fsanitize=address,undefined -DAPP_VERSION=\\\"$(APP_VERSION)\\\" -Isrc -Isrc/ui -Isrc/deb $(shell pkg-config --cflags libadwaita-1)" LIBS="-fsanitize=address,undefined $(shell pkg-config --libs libadwaita-1)"
+
 clean:
 	rm -rf build $(TARGET)
 
 compdb:
 	@python3 -c 'import json,os,shlex,glob; cflags=shlex.split("$(CFLAGS)"); cwd=os.getcwd(); cmds=[{"directory":cwd,"arguments":["gcc"]+cflags+["-c",s],"file":s} for s in sorted(glob.glob("src/**/*.c",recursive=True))]; json.dump(cmds,open("compile_commands.json","w"),indent=2)'
 
-.PHONY: all run install install-user deb clean compdb
+.PHONY: all run install install-user install-watch uninstall-watch deb asan clean compdb

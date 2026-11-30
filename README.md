@@ -28,20 +28,24 @@ make install-user   # or: make install (system-wide)
 appimage2deb --version
 appimage2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR] <file.AppImage...>
 appimage2deb --watch [DIR...]
+appimage2deb --uninstall <PKG>
+appimage2deb --check-update
 ```
 
 ## Auto-Capture Watcher
 
-`appimage2deb --watch` monitors folders for newly downloaded `.AppImage` files and opens the GUI automatically.
-If no directories are passed, it reads `~/.config/appimage2deb/watch.dirs` (one path per line) or defaults to `~/Downloads` and `~/Desktop`.
+`appimage2deb --watch` monitors folders for newly downloaded `.AppImage` files, sends a desktop notification (`GNotification`), and opens the GUI automatically.
+If no directories are passed, it reads `~/.config/appimage2deb/watch.dirs` (editable from the **Auto-Watch Folders** button in the GUI) or defaults to `~/Downloads` and `~/Desktop`.
+Run `make install-watch` (or toggle **Background Auto-Watch** in the GUI) to enable the systemd user service.
 
 ## Features
 
 - GUI (GTK4/libadwaita) & CLI with single or batch `.AppImage` conversion
 - Auto-detects `.desktop` metadata, icon, ELF architecture, and `Installed-Size`
 - Extraction fallback via `unsquashfs` when FUSE / `--appimage-extract` is unavailable
-- Installed packages tab with size display, direct launch, and purge confirmation dialog
+- Installed packages tab with size display, direct launch, update from AppImage, and purge confirmation dialog
 - Built-in Check for Updates button (queries GitHub Releases and upgrades via APT)
+- Default `.AppImage` MIME handler banner with 1-click **Set as Default**
 
 ## Versioning & Auto Release
 
