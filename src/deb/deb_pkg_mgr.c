@@ -25,7 +25,8 @@ GPtrArray *deb_list_installed(void) {
             char **cols = g_strsplit(lines[i], "\t", 5);
             if (cols[0] && cols[1] && cols[2] && cols[3] &&
                 strcmp(cols[2], "install ok installed") == 0 &&
-                (strstr(cols[3], "app2deb") || strcmp(cols[3], "Local <root@localhost>") == 0)) {
+                (strstr(cols[3], "appimage2deb") || strstr(cols[3], "app2deb") ||
+                 strcmp(cols[3], "Local <root@localhost>") == 0)) {
                 InstalledPkg *p = g_new0(InstalledPkg, 1);
                 p->pkg = g_strdup(cols[0]);
                 p->ver = g_strdup(cols[1]);
@@ -90,5 +91,5 @@ void deb_uninstall_start(const char *pkg, DebStatusCb cb, gpointer user_data) {
     a->pkg = g_strdup(pkg);
     a->cb = cb;
     a->user_data = user_data;
-    g_thread_unref(g_thread_new("app2deb-uninstall", uninstall_thread, a));
+    g_thread_unref(g_thread_new("appimage2deb-uninstall", uninstall_thread, a));
 }

@@ -2,7 +2,7 @@ CC      = gcc
 APP_VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 CFLAGS  = -O2 -Wall -Wextra -DAPP_VERSION=\"$(APP_VERSION)\" -Isrc -Isrc/ui -Isrc/deb $(shell pkg-config --cflags libadwaita-1)
 LIBS    = $(shell pkg-config --libs libadwaita-1)
-TARGET  = app2deb
+TARGET  = appimage2deb
 SRCS    = $(wildcard src/*.c src/ui/*.c src/deb/*.c)
 OBJS    = $(patsubst src/%.c,build/%.o,$(SRCS))
 
@@ -20,13 +20,13 @@ run: $(TARGET)
 
 install: $(TARGET)
 	sudo install -m 755 $(TARGET) /usr/local/bin/$(TARGET)
-	sudo install -Dm 644 data/local.app2deb.gui.desktop /usr/local/share/applications/local.app2deb.gui.desktop
-	sudo install -Dm 644 data/app2deb.svg /usr/local/share/icons/hicolor/scalable/apps/app2deb.svg
+	sudo install -Dm 644 data/local.appimage2deb.gui.desktop /usr/local/share/applications/local.appimage2deb.gui.desktop
+	sudo install -Dm 644 data/appimage2deb.svg /usr/local/share/icons/hicolor/scalable/apps/appimage2deb.svg
 	sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor >/dev/null 2>&1 || true
 
 install-user: $(TARGET)
-	install -Dm 644 data/app2deb.svg ~/.local/share/icons/hicolor/scalable/apps/app2deb.svg
-	sed 's|^Exec=.*|Exec=$(CURDIR)/$(TARGET) %f|' data/local.app2deb.gui.desktop | install -Dm 644 /dev/stdin ~/.local/share/applications/local.app2deb.gui.desktop
+	install -Dm 644 data/appimage2deb.svg ~/.local/share/icons/hicolor/scalable/apps/appimage2deb.svg
+	sed 's|^Exec=.*|Exec=$(CURDIR)/$(TARGET) %f|' data/local.appimage2deb.gui.desktop | install -Dm 644 /dev/stdin ~/.local/share/applications/local.appimage2deb.gui.desktop
 	gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor >/dev/null 2>&1 || true
 	update-desktop-database ~/.local/share/applications >/dev/null 2>&1 || true
 
@@ -37,11 +37,11 @@ deb: $(TARGET)
 	STAGE="build/pkg_$${VER}_$${ARCH}"; \
 	rm -rf "$$STAGE"; \
 	install -Dm 755 $(TARGET) "$$STAGE/usr/bin/$(TARGET)"; \
-	sed 's|^Exec=.*|Exec=/usr/bin/$(TARGET) %f|' data/local.app2deb.gui.desktop | install -Dm 644 /dev/stdin "$$STAGE/usr/share/applications/local.app2deb.gui.desktop"; \
-	install -Dm 644 data/app2deb.svg "$$STAGE/usr/share/icons/hicolor/scalable/apps/app2deb.svg"; \
+	sed 's|^Exec=.*|Exec=/usr/bin/$(TARGET) %f|' data/local.appimage2deb.gui.desktop | install -Dm 644 /dev/stdin "$$STAGE/usr/share/applications/local.appimage2deb.gui.desktop"; \
+	install -Dm 644 data/appimage2deb.svg "$$STAGE/usr/share/icons/hicolor/scalable/apps/appimage2deb.svg"; \
 	mkdir -p "$$STAGE/DEBIAN"; \
-	printf "Package: app2deb\nVersion: %s\nSection: utils\nPriority: optional\nArchitecture: %s\nDepends: libadwaita-1-0, libgtk-4-1\nMaintainer: rey-workbench <noreply@github.com>\nDescription: Convert AppImage packages to Debian .deb\n" "$$VER" "$$ARCH" > "$$STAGE/DEBIAN/control"; \
-	dpkg-deb --root-owner-group -Zzstd -z1 --build "$$STAGE" "app2deb_$${VER}_$${ARCH}.deb"
+	printf "Package: appimage2deb\nVersion: %s\nSection: utils\nPriority: optional\nArchitecture: %s\nDepends: libadwaita-1-0, libgtk-4-1\nMaintainer: rey-workbench <noreply@github.com>\nDescription: Convert AppImage packages to Debian .deb\n" "$$VER" "$$ARCH" > "$$STAGE/DEBIAN/control"; \
+	dpkg-deb --root-owner-group -Zzstd -z1 --build "$$STAGE" "appimage2deb_$${VER}_$${ARCH}.deb"
 
 clean:
 	rm -rf build $(TARGET)

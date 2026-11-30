@@ -37,11 +37,11 @@ static int run_cli(int argc, char **argv) {
         else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) outdir = argv[++i];
         else if (strcmp(argv[i], "--version") == 0 || strcmp(argv[i], "-V") == 0) {
             g_ptr_array_free(files, TRUE);
-            printf("app2deb %s\n", APP_VERSION);
+            printf("appimage2deb %s\n", APP_VERSION);
             return 0;
         } else if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
             g_ptr_array_free(files, TRUE);
-            printf("Usage: app2deb [--cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR]] <file.AppImage...>\n");
+            printf("Usage: appimage2deb [--cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR]] <file.AppImage...>\n");
             return 0;
         } else if (argv[i][0] != '-') {
             g_ptr_array_add(files, argv[i]);
@@ -84,7 +84,7 @@ int main(int argc, char **argv) {
             return run_cli(argc, argv);
         }
     }
-    AdwApplication *app = adw_application_new("local.app2deb.gui", G_APPLICATION_HANDLES_OPEN);
+    AdwApplication *app = adw_application_new("local.appimage2deb.gui", G_APPLICATION_HANDLES_OPEN);
     g_signal_connect(app, "activate", G_CALLBACK(ui_activate), NULL);
     g_signal_connect(app, "open", G_CALLBACK(ui_open), NULL);
     int status = g_application_run(G_APPLICATION(app), argc, argv);

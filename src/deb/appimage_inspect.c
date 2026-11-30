@@ -46,7 +46,7 @@ void appimage_meta_free(AppImageMeta *meta) {
 
 static gpointer inspect_thread(gpointer data) {
     InspectArgs *a = data;
-    char *icon_tmp = g_build_filename(g_get_tmp_dir(), "app2deb-icon-XXXXXX", NULL);
+    char *icon_tmp = g_build_filename(g_get_tmp_dir(), "appimage2deb-icon-XXXXXX", NULL);
     int fd = g_mkstemp(icon_tmp);
     if (fd >= 0) close(fd);
 
@@ -93,5 +93,5 @@ void deb_builder_inspect(const char *appimage, DebInspectCb cb, gpointer user_da
     a->appimage = g_strdup(appimage);
     a->cb = cb;
     a->user_data = user_data;
-    g_thread_unref(g_thread_new("app2deb-inspect", inspect_thread, a));
+    g_thread_unref(g_thread_new("appimage2deb-inspect", inspect_thread, a));
 }

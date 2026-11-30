@@ -18,7 +18,7 @@ static AppState *create_window(GtkApplication *app) {
     s->win = ADW_APPLICATION_WINDOW(adw_application_window_new(app));
     g_object_set_data(G_OBJECT(s->win), "app-state", s);
     gtk_window_set_title(GTK_WINDOW(s->win), "AppImage to DEB");
-    gtk_window_set_default_icon_name("app2deb");
+    gtk_window_set_default_icon_name("appimage2deb");
     gtk_window_set_default_size(GTK_WINDOW(s->win), 480, 560);
     g_signal_connect(s->win, "destroy", G_CALLBACK(on_win_destroy), s);
 

@@ -96,5 +96,5 @@ void deb_builder_start(const DebBuildOpts *opts, DebStatusCb status_cb, gpointer
     a->auto_install = opts->auto_install;
     a->status_cb = status_cb;
     a->user_data = user_data;
-    g_thread_unref(g_thread_new("app2deb-worker", worker_thread, a));
+    g_thread_unref(g_thread_new("appimage2deb-worker", worker_thread, a));
 }

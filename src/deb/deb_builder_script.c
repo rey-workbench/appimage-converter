@@ -61,7 +61,7 @@ const char *DEB_BUILD_SCRIPT =
     "chmod 644 \"${DEBROOT}/usr/share/pixmaps/\"* 2>/dev/null || true\n"
     "INSTALLED_KB=$(du -sk \"$DEBROOT\" | cut -f1)\n"
     "DESC_VAL=\"${DESC:-$PKG converted from AppImage}\"\n"
-    "printf 'Package: %s\\nVersion: %s\\nSection: utils\\nPriority: optional\\nArchitecture: %s\\nInstalled-Size: %s\\nMaintainer: app2deb <local@app2deb>\\nDescription: %s\\n' \"$PKG\" \"$VER\" \"$ARCH\" \"$INSTALLED_KB\" \"$DESC_VAL\" > \"${DEBROOT}/DEBIAN/control\"\n"
+    "printf 'Package: %s\\nVersion: %s\\nSection: utils\\nPriority: optional\\nArchitecture: %s\\nInstalled-Size: %s\\nMaintainer: appimage2deb <local@appimage2deb>\\nDescription: %s\\n' \"$PKG\" \"$VER\" \"$ARCH\" \"$INSTALLED_KB\" \"$DESC_VAL\" > \"${DEBROOT}/DEBIAN/control\"\n"
     "printf '#!/bin/sh\\nset -e\\n[ -f \"/opt/%s/chrome-sandbox\" ] && { chown root:root \"/opt/%s/chrome-sandbox\"; chmod 4755 \"/opt/%s/chrome-sandbox\"; }\\nupdate-desktop-database /usr/share/applications >/dev/null 2>&1 || true\\nupdate-mime-database /usr/share/mime >/dev/null 2>&1 || true\\ngtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true\\n' \"$PKG\" \"$PKG\" \"$PKG\" > \"${DEBROOT}/DEBIAN/postinst\"\n"
     "printf '#!/bin/sh\\nset -e\\nupdate-desktop-database /usr/share/applications >/dev/null 2>&1 || true\\nupdate-mime-database /usr/share/mime >/dev/null 2>&1 || true\\ngtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true\\n' > \"${DEBROOT}/DEBIAN/postrm\"\n"
     "chmod 755 \"${DEBROOT}/DEBIAN/postinst\" \"${DEBROOT}/DEBIAN/postrm\"\n"

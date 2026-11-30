@@ -1,4 +1,4 @@
-# app2deb
+# appimage2deb
 
 GTK4/libadwaita GUI & CLI converter for `.AppImage` → `.deb`.
 
@@ -13,8 +13,8 @@ make install-user   # or: make install (system-wide)
 ## CLI Usage
 
 ```bash
-app2deb --version
-app2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR] <file.AppImage...>
+appimage2deb --version
+appimage2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR] <file.AppImage...>
 ```
 
 ## Features

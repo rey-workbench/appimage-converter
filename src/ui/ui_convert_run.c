@@ -63,7 +63,7 @@ void ui_convert_on_run(GtkButton *btn, gpointer data) {
         b->cats = g_strdup(cats);
         b->outdir = g_strdup(s->selected_outdir);
         b->auto_install = auto_install;
-        g_thread_unref(g_thread_new("app2deb-batch", batch_worker_thread, b));
+        g_thread_unref(g_thread_new("appimage2deb-batch", batch_worker_thread, b));
         return;
     }
 

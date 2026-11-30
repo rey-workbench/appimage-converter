@@ -47,8 +47,8 @@ jobs:
       - name: Build & test
         run: |
           make clean && make APP_VERSION="${{ steps.ver.outputs.tag }}"
-          ./app2deb --version
-          ./app2deb --help
+          ./appimage2deb --version
+          ./appimage2deb --help
           make deb APP_VERSION="${{ steps.ver.outputs.tag }}"
 
       - name: Publish GitHub Release
@@ -62,8 +62,8 @@ jobs:
             exit 0
           fi
           ARCH=$(dpkg --print-architecture)
-          TAR="app2deb_${TAG#v}_linux_${ARCH}.tar.gz"
-          tar -czf "$TAR" app2deb data/local.app2deb.gui.desktop data/app2deb.svg README.md
+          TAR="appimage2deb_${TAG#v}_linux_${ARCH}.tar.gz"
+          tar -czf "$TAR" appimage2deb data/local.appimage2deb.gui.desktop data/appimage2deb.svg README.md
           sha256sum *.deb "$TAR" > SHA256SUMS.txt
           gh release create "$TAG" *.deb "$TAR" SHA256SUMS.txt \
             --target "${GITHUB_SHA}" \

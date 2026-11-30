@@ -42,7 +42,7 @@ GtkWidget *ui_installed_build_page(AppState *s) {
     gtk_widget_set_margin_end(box, 20);
 
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-    GtkWidget *lbl = gtk_label_new("Paket .deb buatan app2deb yang terpasang");
+    GtkWidget *lbl = gtk_label_new("Paket .deb buatan appimage2deb yang terpasang");
     gtk_widget_set_hexpand(lbl, TRUE);
     gtk_label_set_xalign(GTK_LABEL(lbl), 0.0);
     gtk_widget_add_css_class(lbl, "dim-label");

@@ -1,4 +1,4 @@
-app2deb
+appimage2deb
 build/
 .cache/
 compile_commands.json
