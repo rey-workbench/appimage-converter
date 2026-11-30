@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,50 +46,81 @@ jobs:
           fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Build & test
+      - name: Build & package
         run: |
           make clean && make APP_VERSION="${{ steps.ver.outputs.tag }}"
           ./appimage2deb --version
           ./appimage2deb --help
           make deb APP_VERSION="${{ steps.ver.outputs.tag }}"
+          ARCH=$(dpkg --print-architecture)
+          TAR="appimage2deb_${{ steps.ver.outputs.tag }}"
+          TAR="${TAR/v/}_linux_${ARCH}.tar.gz"
+          tar -czf "$TAR" appimage2deb data/local.appimage2deb.gui.desktop data/appimage2deb.svg README.md
+          sha256sum *.deb "$TAR" > SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: |
+            *.deb
+            *.tar.gz
+            SHA256SUMS.txt
+
+  release:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
 
       - name: Publish GitHub Release
-        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo "Release $TAG already exists, skipping."
             exit 0
           fi
-          ARCH=$(dpkg --print-architecture)
-          TAR="appimage2deb_${TAG#v}_linux_${ARCH}.tar.gz"
-          tar -czf "$TAR" appimage2deb data/local.appimage2deb.gui.desktop data/appimage2deb.svg README.md
-          sha256sum *.deb "$TAR" > SHA256SUMS.txt
-          gh release create "$TAG" *.deb "$TAR" SHA256SUMS.txt \
-            --target "${GITHUB_SHA}" \
+          gh release create "$TAG" *.deb *.tar.gz SHA256SUMS.txt \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
             --title "$TAG" \
             --generate-notes
 
+  apt-repo:
+    needs: release
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: apt-incoming
+
       - name: Publish APT repository (gh-pages)
-        if: github.event_name != 'pull_request'
         env:
           APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           if [ -z "${APT_GPG_PRIVATE_KEY:-}" ]; then
             echo "APT_GPG_PRIVATE_KEY not set, skipping APT repo."
             exit 0
           fi
-          sudo apt-get install -y apt-utils
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev
           GNUPGHOME=$(mktemp -d)
           export GNUPGHOME
           printf '%s\n' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
-          mkdir -p apt-repo
-          cp *.deb apt-repo/
           git fetch origin gh-pages 2>/dev/null && git checkout -B gh-pages origin/gh-pages || git checkout --orphan gh-pages
-          cp apt-repo/*.deb .
-          rm -rf apt-repo
+          cp apt-incoming/*.deb .
+          rm -rf apt-incoming
           gpg --batch --yes --armor --export > pubkey.gpg
           dpkg-scanpackages --multiversion . > Packages
           gzip -9c Packages > Packages.gz
@@ -96,6 +129,6 @@ jobs:
           gpg --batch --yes --clearsign -o InRelease Release
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add *.deb Packages Packages.gz Release Release.gpg InRelease pubkey.gpg
-          git commit -m "chore: update apt repo ${GITHUB_REF_NAME}" || true
+          git add -f *.deb Packages Packages.gz Release Release.gpg InRelease pubkey.gpg
+          git commit -m "chore: update apt repo ${TAG}" || true
           git push origin gh-pages
