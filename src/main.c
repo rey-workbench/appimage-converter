@@ -12,26 +12,12 @@ static int convert_one(const char *file, const char *pkg_arg, const char *ver_ar
     char *ver_auto = ver_arg ? NULL : extract_ver_from_filename(base);
     char *ver = sanitize_ver(ver_arg ? ver_arg : (ver_auto ? ver_auto : "1.0.0"));
 
-    DebBuildOpts opts = {
-        .appimage = file,
-        .pkg = pkg,
-        .ver = ver,
-        .desc = desc_arg,
-        .categories = cats_arg,
-        .outdir = outdir,
-        .auto_install = auto_install,
-    };
+    DebBuildOpts opts = {file, pkg, ver, desc_arg, cats_arg, outdir, auto_install};
     char *msg = NULL, *log = NULL;
     int rc = deb_builder_run_sync(&opts, &msg, &log);
     if (rc == 0) printf("%s\n", msg ? msg : "Selesai.");
     else fprintf(stderr, "%s\n%s\n", msg ? msg : "Gagal.", log ? log : "");
-
-    g_free(msg);
-    g_free(log);
-    g_free(ver);
-    g_free(ver_auto);
-    g_free(pkg);
-    g_free(base);
+    g_free(msg); g_free(log); g_free(ver); g_free(ver_auto); g_free(pkg); g_free(base);
     return rc;
 }
 
