@@ -1,6 +1,7 @@
 #include "ui_convert.h"
 #include "ui_common.h"
 #include "deb_builder.h"
+#include "deb_pkg_mgr.h"
 #include "appimage_inspect.h"
 #include "pkg_utils.h"
 
@@ -27,6 +28,18 @@ void ui_convert_set_log(AppState *s, const char *log_text) {
     }
 }
 
+static void update_installed_hint(AppState *s, const char *pkg, const char *new_ver) {
+    char *old_ver = deb_installed_version(pkg);
+    if (!old_ver) return;
+    char *msg = (g_strcmp0(old_ver, new_ver) == 0)
+        ? g_strdup_printf("Sudah terpasang (v%s)", old_ver)
+        : g_strdup_printf("Terpasang v%s → akan update ke v%s", old_ver, new_ver);
+    ui_set_status_style(s->status_label, "dim-label");
+    gtk_label_set_text(s->status_label, msg);
+    g_free(msg);
+    g_free(old_ver);
+}
+
 static gboolean apply_inspect_update(gpointer data) {
     InspectUiUpdate *u = data;
     AppState *s = u->state;
@@ -36,6 +49,7 @@ static gboolean apply_inspect_update(gpointer data) {
         if (m->version && *m->version) {
             char *v = sanitize_ver(m->version);
             gtk_editable_set_text(GTK_EDITABLE(s->ver_row), v);
+            update_installed_hint(s, gtk_editable_get_text(GTK_EDITABLE(s->pkg_row)), v);
             g_free(v);
         }
         if (m->comment && *m->comment) {
@@ -99,6 +113,7 @@ void ui_convert_set_appimage(AppState *s, const char *path) {
     gtk_widget_set_sensitive(GTK_WIDGET(s->convert_btn), TRUE);
     ui_set_status_style(s->status_label, "dim-label");
     gtk_label_set_text(s->status_label, "");
+    update_installed_hint(s, pkg, ver ? ver : "1.0.0");
     ui_convert_set_log(s, NULL);
 
     InspectCtx *ctx = g_new0(InspectCtx, 1);

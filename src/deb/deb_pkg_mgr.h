@@ -9,6 +9,7 @@ typedef struct {
 } InstalledPkg;
 
 GPtrArray *deb_list_installed(void);
+char *deb_installed_version(const char *pkg);
 void installed_pkg_free(InstalledPkg *p);
 void deb_uninstall_start(const char *pkg, DebStatusCb cb, gpointer user_data);
 

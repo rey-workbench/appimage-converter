@@ -39,6 +39,22 @@ GPtrArray *deb_list_installed(void) {
     return list;
 }
 
+char *deb_installed_version(const char *pkg) {
+    if (!pkg || !*pkg) return NULL;
+    char *argv[] = {"dpkg-query", "-W", "-f=${Status}\t${Version}", (char *)pkg, NULL};
+    char *out = NULL, *ver = NULL;
+    if (g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
+                     NULL, NULL, &out, NULL, NULL, NULL) && out) {
+        char **cols = g_strsplit(out, "\t", 2);
+        if (cols[0] && cols[1] && strcmp(cols[0], "install ok installed") == 0) {
+            ver = g_strdup(cols[1]);
+        }
+        g_strfreev(cols);
+    }
+    g_free(out);
+    return ver;
+}
+
 static gpointer uninstall_thread(gpointer data) {
     UninstallArgs *a = data;
     a->cb(a->user_data, TRUE, "Menghapus paket...", -1.0, NULL);
