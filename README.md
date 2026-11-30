@@ -5,9 +5,13 @@ GTK4/libadwaita GUI & CLI converter for `.AppImage` → `.deb`.
 ## Install via APT (Ubuntu/Debian)
 
 ```bash
-curl -fsSL https://rey-workbench.github.io/appimage2deb/pubkey.gpg | sudo gpg --dearmor -o /usr/share/keyrings/appimage2deb.gpg
-echo "deb [signed-by=/usr/share/keyrings/appimage2deb.gpg] https://rey-workbench.github.io/appimage2deb ./" | sudo tee /etc/apt/sources.list.d/appimage2deb.list
-sudo apt update && sudo apt install appimage2deb
+curl -fsSL https://rey-workbench.github.io/appimage2deb/pubkey.gpg \
+  | sudo gpg --yes --dearmor -o /usr/share/keyrings/appimage2deb.gpg
+
+echo "deb [signed-by=/usr/share/keyrings/appimage2deb.gpg] https://rey-workbench.github.io/appimage2deb ./" \
+  | sudo tee /etc/apt/sources.list.d/appimage2deb.list
+
+sudo apt update && sudo apt install -y appimage2deb
 ```
 
 ## Build & Install from Source
