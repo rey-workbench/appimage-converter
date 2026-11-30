@@ -54,10 +54,9 @@ static void ui_update_free(gpointer data) {
 }
 
 static void show_done_modal(AppState *s, const char *txt) {
-    AdwAlertDialog *dlg = ADW_ALERT_DIALOG(adw_alert_dialog_new("Selesai", txt));
+    AdwAlertDialog *dlg = ADW_ALERT_DIALOG(adw_alert_dialog_new("Done", txt));
     adw_alert_dialog_add_response(dlg, "ok", "OK");
-    adw_alert_dialog_set_default_response(dlg, "ok");
-    adw_alert_dialog_set_close_response(dlg, "ok");
+    adw_alert_dialog_set_default_response(dlg, "ok"); adw_alert_dialog_set_close_response(dlg, "ok");
     adw_dialog_present(ADW_DIALOG(dlg), GTK_WIDGET(s->win));
 }
 
@@ -72,12 +71,13 @@ static gboolean apply_ui_update(gpointer data) {
         gtk_widget_set_sensitive(GTK_WIDGET(s->ver_row), !u->busy && !multi);
         gtk_widget_set_sensitive(GTK_WIDGET(s->convert_btn), !u->busy && (s->selected_file || multi));
         gtk_widget_set_visible(GTK_WIDGET(s->progress), u->busy);
+        gtk_progress_bar_set_show_text(s->progress, u->busy && u->fraction >= 0);
         if (u->busy && u->fraction < 0 && !s->pulse_timer_id) s->pulse_timer_id = g_timeout_add(80, on_pulse_tick, s);
         else if (u->busy && u->fraction >= 0) { ui_stop_pulse(s); gtk_progress_bar_set_fraction(s->progress, u->fraction); }
         else if (!u->busy) ui_stop_pulse(s);
 
         const char *txt = u->text ? u->text : "";
-        const char *cls = (!u->busy && g_str_has_prefix(txt, "Gagal")) ? "error" : "dim-label";
+        const char *cls = (!u->busy && g_str_has_prefix(txt, "Failed")) ? "error" : "dim-label";
         ui_set_status_style(s->status_label, cls);
         gtk_label_set_text(s->status_label, (!u->busy && u->fraction >= 1.0) ? "" : txt);
         if (!u->busy) {

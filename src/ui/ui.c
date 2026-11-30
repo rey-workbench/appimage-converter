@@ -29,7 +29,7 @@ static AppState *create_window(GtkApplication *app) {
     adw_view_stack_add_titled_with_icon(s->stack, ui_convert_build_page(s),
                                         "convert", "Convert", "document-save-symbolic");
     adw_view_stack_add_titled_with_icon(s->stack, ui_installed_build_page(s),
-                                        "installed", "Terpasang", "application-x-executable-symbolic");
+                                        "installed", "Installed", "application-x-executable-symbolic");
 
     GtkWidget *header = adw_header_bar_new();
     AdwViewSwitcher *switcher = ADW_VIEW_SWITCHER(adw_view_switcher_new());

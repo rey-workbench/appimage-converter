@@ -17,7 +17,7 @@ gboolean ui_convert_on_drop(GtkDropTarget *t, const GValue *val, double x, doubl
         g_slist_free(files);
         if (paths->len == 0) {
             ui_set_status_style(s->status_label, "error");
-            gtk_label_set_text(s->status_label, "File harus berekstensi .AppImage");
+            gtk_label_set_text(s->status_label, "File must have .AppImage extension");
         } else {
             ui_convert_set_batch(s, paths);
         }
@@ -56,7 +56,7 @@ void ui_convert_on_pick_file(GtkButton *btn, gpointer data) {
     (void)btn;
     AppState *s = data;
     GtkFileDialog *dlg = gtk_file_dialog_new();
-    gtk_file_dialog_set_title(dlg, "Pilih File AppImage");
+    gtk_file_dialog_set_title(dlg, "Select AppImage File(s)");
     GtkFileFilter *filt = gtk_file_filter_new();
     gtk_file_filter_set_name(filt, "AppImage (*.AppImage)");
     gtk_file_filter_add_pattern(filt, "*.AppImage");
@@ -88,7 +88,7 @@ void ui_convert_on_pick_outdir(GtkButton *btn, gpointer data) {
     (void)btn;
     AppState *s = data;
     GtkFileDialog *dlg = gtk_file_dialog_new();
-    gtk_file_dialog_set_title(dlg, "Pilih Folder Output .deb");
+    gtk_file_dialog_set_title(dlg, "Select Output .deb Folder");
     gtk_file_dialog_select_folder(dlg, GTK_WINDOW(s->win), NULL, on_outdir_finish, s);
     g_object_unref(dlg);
 }

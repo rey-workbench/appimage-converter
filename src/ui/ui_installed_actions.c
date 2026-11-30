@@ -10,7 +10,7 @@ static void on_pkg_ctx_free(gpointer data, GClosure *closure) {
 
 static gboolean clear_launch_status(gpointer data) {
     AppState *s = data;
-    if (!s->destroyed && g_str_has_prefix(gtk_label_get_text(s->status_label), "Menjalankan "))
+    if (!s->destroyed && g_str_has_prefix(gtk_label_get_text(s->status_label), "Launching "))
         gtk_label_set_text(s->status_label, "");
     app_state_unref(s);
     return G_SOURCE_REMOVE;
@@ -22,8 +22,8 @@ static void spawn_pkg_app(AppState *s, const char *pkg) {
     GError *err = NULL;
     gboolean ok = g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &err);
     ui_set_status_style(s->status_label, ok ? "dim-label" : "error");
-    char *msg = ok ? g_strdup_printf("Menjalankan %s...", pkg)
-                   : g_strdup_printf("Gagal jalankan %s: %s", pkg, err ? err->message : "error");
+    char *msg = ok ? g_strdup_printf("Launching %s...", pkg)
+                   : g_strdup_printf("Failed to launch %s: %s", pkg, err ? err->message : "error");
     gtk_label_set_text(s->status_label, msg);
     if (ok) g_timeout_add_seconds(3, clear_launch_status, app_state_ref(s));
     g_free(msg); g_clear_error(&err); g_free(bin);
@@ -46,7 +46,7 @@ static void show_confirm(AppState *s, const char *pkg, const char *title, const 
                          const char *ok_id, const char *ok_lbl, AdwResponseAppearance app) {
     AdwAlertDialog *dlg = ADW_ALERT_DIALOG(adw_alert_dialog_new(title, NULL));
     adw_alert_dialog_format_body(dlg, body_fmt, pkg);
-    adw_alert_dialog_add_responses(dlg, "cancel", "Batal", ok_id, ok_lbl, NULL);
+    adw_alert_dialog_add_responses(dlg, "cancel", "Cancel", ok_id, ok_lbl, NULL);
     adw_alert_dialog_set_response_appearance(dlg, ok_id, app);
     adw_alert_dialog_set_default_response(dlg, "cancel");
     adw_alert_dialog_set_close_response(dlg, "cancel");
@@ -66,16 +66,16 @@ static void on_launch_clicked(GtkButton *btn, gpointer data) {
         NULL, NULL, NULL, NULL, &status, NULL);
     g_free(pat);
     if (ok && status == 0)
-        show_confirm(c->state, c->pkg, "Aplikasi Sudah Berjalan",
-            "\"%s\" sudah aktif. Restart aplikasi?", "restart", "Restart", ADW_RESPONSE_SUGGESTED);
+        show_confirm(c->state, c->pkg, "App Already Running",
+            "\"%s\" is already running. Restart it?", "restart", "Restart", ADW_RESPONSE_SUGGESTED);
     else
         spawn_pkg_app(c->state, c->pkg);
 }
 
 static void on_uninstall_clicked(GtkButton *btn, gpointer data) {
     (void)btn; PkgBtnCtx *c = data;
-    show_confirm(c->state, c->pkg, "Hapus Paket?",
-        "Paket \"%s\" akan dihapus permanen via apt-get purge.", "purge", "Hapus", ADW_RESPONSE_DESTRUCTIVE);
+    show_confirm(c->state, c->pkg, "Remove Package?",
+        "\"%s\" will be permanently removed via apt-get purge.", "purge", "Remove", ADW_RESPONSE_DESTRUCTIVE);
 }
 
 static void add_row_btn(AppState *s, GtkWidget *row, const char *pkg, GtkWidget *btn, GCallback cb) {
@@ -90,11 +90,11 @@ void ui_installed_add_row_actions(AppState *s, GtkWidget *row, const char *pkg) 
     char *bin = g_strdup_printf("/usr/bin/%s", pkg);
     if (g_file_test(bin, G_FILE_TEST_IS_EXECUTABLE)) {
         GtkWidget *b = gtk_button_new_from_icon_name("media-playback-start-symbolic");
-        gtk_widget_set_tooltip_text(b, "Jalankan");
+        gtk_widget_set_tooltip_text(b, "Launch");
         add_row_btn(s, row, pkg, b, G_CALLBACK(on_launch_clicked));
     }
     g_free(bin);
-    GtkWidget *rm = gtk_button_new_with_label("Hapus");
+    GtkWidget *rm = gtk_button_new_with_label("Remove");
     gtk_widget_add_css_class(rm, "destructive-action");
     add_row_btn(s, row, pkg, rm, G_CALLBACK(on_uninstall_clicked));
 }

@@ -2,13 +2,14 @@
 
 const char *DEB_BUILD_SCRIPT =
     "set -euo pipefail\n"
+    "echo 'STEP:10:Checking AppImage architecture...'\n"
     "HOST_ARCH=$(dpkg --print-architecture)\n"
     "ELF_MACH=$(od -An -t u2 -j 18 -N 2 \"$APPIMAGE\" 2>/dev/null | tr -d ' ' || true)\n"
     "case \"$ELF_MACH\" in\n"
     "  62) APP_ARCH=amd64 ;; 183) APP_ARCH=arm64 ;; 3) APP_ARCH=i386 ;; 40) APP_ARCH=armhf ;; *) APP_ARCH=\"$HOST_ARCH\" ;;\n"
     "esac\n"
     "if [ \"$AUTO_INSTALL\" = '1' ] && [ \"$APP_ARCH\" != \"$HOST_ARCH\" ]; then\n"
-    "  echo \"Arsitektur AppImage ($APP_ARCH) tidak cocok dengan sistem ($HOST_ARCH)\" >&2; exit 1\n"
+    "  echo \"AppImage architecture ($APP_ARCH) does not match host ($HOST_ARCH)\" >&2; exit 1\n"
     "fi\n"
     "ARCH=\"$APP_ARCH\"\n"
     "APP_KB=$(du -k \"$APPIMAGE\" | cut -f1)\n"
@@ -24,6 +25,7 @@ const char *DEB_BUILD_SCRIPT =
     "mkdir -p \"$DEST_DIR\"\n"
     "OUTFILE=\"${DEST_DIR}/${PKG}_${VER}_${ARCH}.deb\"\n"
     SH_PREPARE_APP_BIN
+    "echo 'STEP:25:Extracting AppImage contents...'\n"
     "EXTRACTED=0\n"
     "if [ \"$APP_ARCH\" = \"$HOST_ARCH\" ] && (cd \"$WORKDIR\" && \"$APP_BIN\" --appimage-extract >/dev/null 2>&1) && [ -d \"${WORKDIR}/squashfs-root\" ]; then\n"
     "  EXTRACTED=1\n"
@@ -35,8 +37,9 @@ const char *DEB_BUILD_SCRIPT =
     "    unsquashfs -q -o \"$OFFSET\" -d \"${WORKDIR}/squashfs-root\" \"$APP_BIN\" >/dev/null\n"
     "  fi\n"
     "fi\n"
-    "[ -e \"${WORKDIR}/squashfs-root/AppRun\" ] || { echo 'AppRun tidak ditemukan di dalam AppImage' >&2; exit 1; }\n"
+    "[ -e \"${WORKDIR}/squashfs-root/AppRun\" ] || { echo 'AppRun not found inside AppImage' >&2; exit 1; }\n"
     "mkdir -p \"${DEBROOT}/DEBIAN\" \"${DEBROOT}/opt\" \"${DEBROOT}/usr/bin\" \"${DEBROOT}/usr/share/applications\" \"${DEBROOT}/usr/share/pixmaps\" \"${DEBROOT}/usr/share/icons/hicolor\"\n"
+    "echo 'STEP:55:Preparing desktop entry & icons...'\n"
     "mv \"${WORKDIR}/squashfs-root\" \"${DEBROOT}/opt/${PKG}\"\n"
     "ln -s \"/opt/${PKG}/AppRun\" \"${DEBROOT}/usr/bin/${PKG}\"\n"
     "[ -d \"${DEBROOT}/opt/${PKG}/usr/share/icons/hicolor\" ] && cp -a \"${DEBROOT}/opt/${PKG}/usr/share/icons/hicolor/.\" \"${DEBROOT}/usr/share/icons/hicolor/\"\n"
@@ -65,6 +68,7 @@ const char *DEB_BUILD_SCRIPT =
     "printf '#!/bin/sh\\nset -e\\n[ -f \"/opt/%s/chrome-sandbox\" ] && { chown root:root \"/opt/%s/chrome-sandbox\"; chmod 4755 \"/opt/%s/chrome-sandbox\"; }\\nupdate-desktop-database /usr/share/applications >/dev/null 2>&1 || true\\nupdate-mime-database /usr/share/mime >/dev/null 2>&1 || true\\ngtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true\\n' \"$PKG\" \"$PKG\" \"$PKG\" > \"${DEBROOT}/DEBIAN/postinst\"\n"
     "printf '#!/bin/sh\\nset -e\\nupdate-desktop-database /usr/share/applications >/dev/null 2>&1 || true\\nupdate-mime-database /usr/share/mime >/dev/null 2>&1 || true\\ngtk-update-icon-cache -f -t /usr/share/icons/hicolor >/dev/null 2>&1 || true\\n' > \"${DEBROOT}/DEBIAN/postrm\"\n"
     "chmod 755 \"${DEBROOT}/DEBIAN/postinst\" \"${DEBROOT}/DEBIAN/postrm\"\n"
+    "echo 'STEP:75:Building .deb package...'\n"
     "dpkg-deb --root-owner-group --threads-max=\"$(nproc)\" -Zzstd -z1 --build \"$DEBROOT\" \"$OUTFILE\"\n"
-    "[ \"$AUTO_INSTALL\" = '1' ] && pkexec dpkg -i \"$OUTFILE\"\n"
+    "[ \"$AUTO_INSTALL\" = '1' ] && { echo 'STEP:92:Installing .deb package...'; pkexec dpkg -i \"$OUTFILE\"; }\n"
     "echo \"OUTFILE:$OUTFILE\"\n";

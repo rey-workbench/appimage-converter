@@ -59,7 +59,7 @@ char *deb_installed_version(const char *pkg) {
 
 static gpointer uninstall_thread(gpointer data) {
     UninstallArgs *a = data;
-    a->cb(a->user_data, TRUE, "Menghapus paket...", -1.0, NULL);
+    a->cb(a->user_data, TRUE, "Removing package...", -1.0, NULL);
     char *argv[] = {"pkexec", "apt-get", "purge", "-y", a->pkg, NULL};
     char *out = NULL, *err = NULL;
     int status = 0;
@@ -69,11 +69,11 @@ static gpointer uninstall_thread(gpointer data) {
     char *log = g_strdup_printf("%s%s%s", out ? out : "", (out && err) ? "\n" : "", err ? err : "");
     if (!ok || status != 0) {
         const char *reason = gerr ? gerr->message : (err && *err ? err : "Exit error");
-        char *msg = g_strdup_printf("Gagal hapus %s: %s", a->pkg, reason);
+        char *msg = g_strdup_printf("Failed to remove %s: %s", a->pkg, reason);
         a->cb(a->user_data, FALSE, msg, 0.0, log);
         g_free(msg);
     } else {
-        char *msg = g_strdup_printf("Paket %s berhasil dihapus.", a->pkg);
+        char *msg = g_strdup_printf("Package %s removed.", a->pkg);
         a->cb(a->user_data, FALSE, msg, 1.0, log);
         g_free(msg);
     }

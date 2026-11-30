@@ -31,7 +31,7 @@ static void reset_selection_ui(AppState *s, const char *title, const char *sub,
 void ui_convert_set_appimage(AppState *s, const char *path) {
     if (!is_appimage_path(path)) {
         ui_set_status_style(s->status_label, "error");
-        gtk_label_set_text(s->status_label, "File harus berekstensi .AppImage");
+        gtk_label_set_text(s->status_label, "File must have .AppImage extension");
         return;
     }
     if (s->batch_files) { g_ptr_array_unref(s->batch_files); s->batch_files = NULL; }
@@ -66,11 +66,11 @@ void ui_convert_set_batch(AppState *s, GPtrArray *paths) {
     s->batch_files = g_ptr_array_ref(paths);
     s->inspect_gen++;
 
-    char *lbl = g_strdup_printf("%u file .AppImage dipilih (mode batch)", paths->len);
+    char *lbl = g_strdup_printf("%u .AppImage files selected (batch mode)", paths->len);
     char *dir = g_path_get_dirname(g_ptr_array_index(paths, 0));
-    reset_selection_ui(s, lbl, "Nama & versi paket akan dideteksi otomatis per file", dir, TRUE);
-    gtk_editable_set_text(GTK_EDITABLE(s->pkg_row), "(otomatis)");
-    gtk_editable_set_text(GTK_EDITABLE(s->ver_row), "(otomatis)");
+    reset_selection_ui(s, lbl, "Package name & version will be detected per file", dir, TRUE);
+    gtk_editable_set_text(GTK_EDITABLE(s->pkg_row), "(auto)");
+    gtk_editable_set_text(GTK_EDITABLE(s->ver_row), "(auto)");
     g_free(dir);
     g_free(lbl);
 }

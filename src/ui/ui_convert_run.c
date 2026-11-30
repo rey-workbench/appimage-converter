@@ -21,7 +21,7 @@ static gpointer batch_worker_thread(gpointer data) {
         char *pkg = suggest_pkg_from_filename(base);
         char *ver_auto = extract_ver_from_filename(base);
         char *ver = sanitize_ver(ver_auto ? ver_auto : "1.0.0");
-        char *status = g_strdup_printf("Memproses [%u/%u] %s...", i + 1, n, base);
+        char *status = g_strdup_printf("Processing [%u/%u] %s...", i + 1, n, base);
         ui_post_status(b->state, TRUE, status, (double)i / (double)n, NULL);
         g_free(status);
 
@@ -36,8 +36,8 @@ static gpointer batch_worker_thread(gpointer data) {
     }
 
     char *summary = fail_cnt == 0
-        ? g_strdup_printf("Selesai! %u paket berhasil diproses.", ok_cnt)
-        : g_strdup_printf("Gagal: %u berhasil, %u gagal dari %u paket.", ok_cnt, fail_cnt, n);
+        ? g_strdup_printf("Done! %u packages processed.", ok_cnt)
+        : g_strdup_printf("Failed: %u succeeded, %u failed out of %u packages.", ok_cnt, fail_cnt, n);
     ui_post_status(b->state, FALSE, summary, fail_cnt == 0 ? 1.0 : 0.0, full_log->str);
 
     g_free(summary);

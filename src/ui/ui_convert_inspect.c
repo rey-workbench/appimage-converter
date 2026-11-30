@@ -19,8 +19,8 @@ void ui_convert_update_hint(AppState *s, const char *pkg, const char *new_ver) {
     char *old_ver = deb_installed_version(pkg);
     if (!old_ver) return;
     char *msg = (g_strcmp0(old_ver, new_ver) == 0)
-        ? g_strdup_printf("Sudah terpasang (v%s)", old_ver)
-        : g_strdup_printf("Terpasang v%s → akan update ke v%s", old_ver, new_ver);
+        ? g_strdup_printf("Already installed (v%s)", old_ver)
+        : g_strdup_printf("Installed v%s → will update to v%s", old_ver, new_ver);
     ui_set_status_style(s->status_label, "dim-label");
     gtk_label_set_text(s->status_label, msg);
     g_free(msg);

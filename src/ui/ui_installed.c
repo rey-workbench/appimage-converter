@@ -42,7 +42,7 @@ GtkWidget *ui_installed_build_page(AppState *s) {
     gtk_widget_set_margin_end(box, 20);
 
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-    GtkWidget *lbl = gtk_label_new("Paket .deb buatan appimage2deb yang terpasang");
+    GtkWidget *lbl = gtk_label_new("Installed .deb packages built by appimage2deb");
     gtk_widget_set_hexpand(lbl, TRUE);
     gtk_label_set_xalign(GTK_LABEL(lbl), 0.0);
     gtk_widget_add_css_class(lbl, "dim-label");
@@ -52,7 +52,7 @@ GtkWidget *ui_installed_build_page(AppState *s) {
     gtk_box_append(GTK_BOX(top), ref_btn);
     gtk_box_append(GTK_BOX(box), top);
 
-    s->installed_empty = GTK_LABEL(gtk_label_new("Belum ada paket terpasang."));
+    s->installed_empty = GTK_LABEL(gtk_label_new("No packages installed yet."));
     gtk_widget_add_css_class(GTK_WIDGET(s->installed_empty), "dim-label");
     gtk_box_append(GTK_BOX(box), GTK_WIDGET(s->installed_empty));
 

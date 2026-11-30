@@ -15,8 +15,8 @@ static int convert_one(const char *file, const char *pkg_arg, const char *ver_ar
     DebBuildOpts opts = {file, pkg, ver, desc_arg, cats_arg, outdir, auto_install};
     char *msg = NULL, *log = NULL;
     int rc = deb_builder_run_sync(&opts, &msg, &log);
-    if (rc == 0) printf("%s\n", msg ? msg : "Selesai.");
-    else fprintf(stderr, "%s\n%s\n", msg ? msg : "Gagal.", log ? log : "");
+    if (rc == 0) printf("%s\n", msg ? msg : "Done.");
+    else fprintf(stderr, "%s\n%s\n", msg ? msg : "Failed.", log ? log : "");
     g_free(msg); g_free(log); g_free(ver); g_free(ver_auto); g_free(pkg); g_free(base);
     return rc;
 }

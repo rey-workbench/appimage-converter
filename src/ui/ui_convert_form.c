@@ -10,9 +10,9 @@ static GtkWidget *build_drop_zone(AppState *s) {
     gtk_widget_set_halign(box, GTK_ALIGN_CENTER);
     s->drop_icon = GTK_IMAGE(gtk_image_new_from_icon_name("package-x-generic-symbolic"));
     gtk_image_set_pixel_size(s->drop_icon, 42);
-    s->file_label = GTK_LABEL(gtk_label_new("Klik atau Drag & Drop file .AppImage"));
+    s->file_label = GTK_LABEL(gtk_label_new("Click or Drag & Drop .AppImage"));
     gtk_widget_add_css_class(GTK_WIDGET(s->file_label), "heading");
-    s->file_sub = GTK_LABEL(gtk_label_new("Belum ada file dipilih"));
+    s->file_sub = GTK_LABEL(gtk_label_new("No file selected"));
     gtk_widget_add_css_class(GTK_WIDGET(s->file_sub), "dim-label");
     gtk_label_set_ellipsize(s->file_sub, PANGO_ELLIPSIZE_END); gtk_label_set_max_width_chars(s->file_sub, 40);
 
@@ -35,18 +35,18 @@ static AdwEntryRow *make_entry_row(const char *title) {
 
 static GtkWidget *build_options_group(AppState *s) {
     GtkWidget *group = adw_preferences_group_new();
-    s->pkg_row = make_entry_row("Nama Paket");
-    s->ver_row = make_entry_row("Versi");
+    s->pkg_row = make_entry_row("Package Name");
+    s->ver_row = make_entry_row("Version");
     gtk_editable_set_text(GTK_EDITABLE(s->ver_row), "1.0.0");
 
     GtkWidget *adv = adw_expander_row_new();
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(adv), "Opsi Lanjutan");
-    s->desc_row = make_entry_row("Deskripsi");
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(adv), "Advanced Options");
+    s->desc_row = make_entry_row("Description");
     s->cat_row = make_entry_row("Categories (.desktop)");
 
     s->outdir_row = ADW_ACTION_ROW(adw_action_row_new());
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(s->outdir_row), "Folder Output .deb");
-    adw_action_row_set_subtitle(s->outdir_row, "Sama dengan folder AppImage");
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(s->outdir_row), "Output Folder (.deb)");
+    adw_action_row_set_subtitle(s->outdir_row, "Same as AppImage folder");
     GtkWidget *dir_btn = gtk_button_new_from_icon_name("folder-open-symbolic");
     gtk_widget_set_valign(dir_btn, GTK_ALIGN_CENTER);
     g_signal_connect(dir_btn, "clicked", G_CALLBACK(ui_convert_on_pick_outdir), s);
@@ -56,8 +56,8 @@ static GtkWidget *build_options_group(AppState *s) {
     for (guint i = 0; i < 3; i++) adw_expander_row_add_row(ADW_EXPANDER_ROW(adv), adv_rows[i]);
 
     GtkWidget *install_row = adw_action_row_new();
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(install_row), "Langsung Install via apt");
-    adw_action_row_set_subtitle(ADW_ACTION_ROW(install_row), "Otomatis jalankan pkexec dpkg -i");
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(install_row), "Install Immediately");
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(install_row), "Automatically run pkexec dpkg -i");
     s->install_switch = GTK_SWITCH(gtk_switch_new());
     gtk_switch_set_active(s->install_switch, TRUE);
     gtk_widget_set_valign(GTK_WIDGET(s->install_switch), GTK_ALIGN_CENTER);
@@ -77,7 +77,7 @@ GtkWidget *ui_convert_build_page(AppState *s) {
     gtk_widget_set_margin_start(content, 20); gtk_widget_set_margin_end(content, 20);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), content);
 
-    s->log_expander = GTK_EXPANDER(gtk_expander_new("Detail Log"));
+    s->log_expander = GTK_EXPANDER(gtk_expander_new("Build Log"));
     gtk_widget_set_visible(GTK_WIDGET(s->log_expander), FALSE);
     GtkWidget *log_scroll = gtk_scrolled_window_new();
     gtk_widget_set_size_request(log_scroll, -1, 120);
@@ -87,7 +87,7 @@ GtkWidget *ui_convert_build_page(AppState *s) {
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(log_scroll), GTK_WIDGET(s->log_view));
     gtk_expander_set_child(s->log_expander, log_scroll);
 
-    s->convert_btn = GTK_BUTTON(gtk_button_new_with_label("Convert ke .deb"));
+    s->convert_btn = GTK_BUTTON(gtk_button_new_with_label("Convert to .deb"));
     gtk_widget_set_sensitive(GTK_WIDGET(s->convert_btn), FALSE);
     gtk_widget_add_css_class(GTK_WIDGET(s->convert_btn), "suggested-action");
     gtk_widget_add_css_class(GTK_WIDGET(s->convert_btn), "pill");
