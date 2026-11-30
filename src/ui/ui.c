@@ -3,6 +3,7 @@
 #include "ui_common.h"
 #include "ui_convert.h"
 #include "ui_installed.h"
+#include "ui_update.h"
 
 static void on_win_destroy(GtkWidget *w, gpointer data) {
     (void)w;
@@ -36,6 +37,10 @@ static AppState *create_window(GtkApplication *app) {
     adw_view_switcher_set_stack(switcher, s->stack);
     adw_view_switcher_set_policy(switcher, ADW_VIEW_SWITCHER_POLICY_WIDE);
     adw_header_bar_set_title_widget(ADW_HEADER_BAR(header), GTK_WIDGET(switcher));
+    GtkWidget *upd_btn = gtk_button_new_from_icon_name("software-update-available-symbolic");
+    gtk_widget_set_tooltip_text(upd_btn, "Check for Updates");
+    g_signal_connect(upd_btn, "clicked", G_CALLBACK(ui_update_check), s);
+    adw_header_bar_pack_end(ADW_HEADER_BAR(header), upd_btn);
 
     gtk_box_append(GTK_BOX(root), header);
     gtk_box_append(GTK_BOX(root), GTK_WIDGET(s->stack));

@@ -1,7 +1,6 @@
 #include "deb_builder.h"
 #include "deb_script.h"
 #include <gio/gio.h>
-#include <stdlib.h>
 #include <string.h>
 
 typedef struct {

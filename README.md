@@ -27,7 +27,13 @@ make install-user   # or: make install (system-wide)
 ```bash
 appimage2deb --version
 appimage2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR] <file.AppImage...>
+appimage2deb --watch [DIR...]
 ```
+
+## Auto-Capture Watcher
+
+`appimage2deb --watch` monitors folders for newly downloaded `.AppImage` files and opens the GUI automatically.
+If no directories are passed, it reads `~/.config/appimage2deb/watch.dirs` (one path per line) or defaults to `~/Downloads` and `~/Desktop`.
 
 ## Features
 
@@ -35,6 +41,7 @@ appimage2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--cate
 - Auto-detects `.desktop` metadata, icon, ELF architecture, and `Installed-Size`
 - Extraction fallback via `unsquashfs` when FUSE / `--appimage-extract` is unavailable
 - Installed packages tab with size display, direct launch, and purge confirmation dialog
+- Built-in Check for Updates button (queries GitHub Releases and upgrades via APT)
 
 ## Versioning & Auto Release
 
