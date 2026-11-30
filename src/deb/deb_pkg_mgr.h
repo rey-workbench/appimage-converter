@@ -6,6 +6,7 @@
 typedef struct {
     char *pkg;
     char *ver;
+    guint64 size_kb;
 } InstalledPkg;
 
 GPtrArray *deb_list_installed(void);

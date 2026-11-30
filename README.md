@@ -14,8 +14,15 @@ make install-user   # or: make install (system-wide)
 
 ```bash
 app2deb --version
-app2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--out DIR] <file.AppImage>
+app2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--desc TEXT] [--categories CATS] [--out DIR] <file.AppImage...>
 ```
+
+## Features
+
+- GUI (GTK4/libadwaita) & CLI with single or batch `.AppImage` conversion
+- Auto-detects `.desktop` metadata, icon, ELF architecture, and `Installed-Size`
+- Extraction fallback via `unsquashfs` when FUSE / `--appimage-extract` is unavailable
+- Installed packages tab with size display, direct launch, and purge confirmation dialog
 
 ## Versioning & Auto Release
 

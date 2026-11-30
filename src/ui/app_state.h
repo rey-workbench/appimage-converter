@@ -24,6 +24,7 @@ typedef struct {
     GtkListBox *installed_list;
     GtkLabel *installed_empty;
     char *selected_file;
+    GPtrArray *batch_files;
     char *selected_outdir;
     gint ref_count;
     gboolean destroyed;

@@ -82,8 +82,6 @@ char *extract_ver_from_filename(const char *filename) {
 
 gboolean is_appimage_path(const char *path) {
     if (!path) return FALSE;
-    char *lower = g_ascii_strdown(path, -1);
-    gboolean valid = g_str_has_suffix(lower, ".appimage");
-    g_free(lower);
-    return valid;
+    size_t len = strlen(path);
+    return len >= 9 && g_ascii_strcasecmp(path + len - 9, ".appimage") == 0;
 }

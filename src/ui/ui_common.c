@@ -18,6 +18,7 @@ AppState *app_state_ref(AppState *s) {
 void app_state_unref(AppState *s) {
     if (g_atomic_int_dec_and_test(&s->ref_count)) {
         g_free(s->selected_file);
+        if (s->batch_files) g_ptr_array_unref(s->batch_files);
         g_free(s->selected_outdir);
         g_free(s);
     }
@@ -48,18 +49,27 @@ void ui_set_status_style(GtkLabel *lbl, const char *cls) {
     gtk_widget_add_css_class(w, cls);
 }
 
+static void ui_update_free(gpointer data) {
+    UiUpdate *u = data;
+    app_state_unref(u->state);
+    g_free(u->text);
+    g_free(u->log_text);
+    g_free(u);
+}
+
 static gboolean apply_ui_update(gpointer data) {
     UiUpdate *u = data;
     AppState *s = u->state;
     if (!s->destroyed) {
+        gboolean multi = s->batch_files && s->batch_files->len > 1;
         gtk_widget_set_sensitive(GTK_WIDGET(s->drop_btn), !u->busy);
-        gtk_widget_set_sensitive(GTK_WIDGET(s->pkg_row), !u->busy);
-        gtk_widget_set_sensitive(GTK_WIDGET(s->ver_row), !u->busy);
+        gtk_widget_set_sensitive(GTK_WIDGET(s->pkg_row), !u->busy && !multi);
+        gtk_widget_set_sensitive(GTK_WIDGET(s->ver_row), !u->busy && !multi);
         gtk_widget_set_sensitive(GTK_WIDGET(s->desc_row), !u->busy);
         gtk_widget_set_sensitive(GTK_WIDGET(s->cat_row), !u->busy);
         gtk_widget_set_sensitive(GTK_WIDGET(s->outdir_row), !u->busy);
         gtk_widget_set_sensitive(GTK_WIDGET(s->install_switch), !u->busy);
-        gtk_widget_set_sensitive(GTK_WIDGET(s->convert_btn), !u->busy && s->selected_file != NULL);
+        gtk_widget_set_sensitive(GTK_WIDGET(s->convert_btn), !u->busy && (s->selected_file != NULL || multi));
         gtk_widget_set_sensitive(GTK_WIDGET(s->installed_list), !u->busy);
         gtk_widget_set_visible(GTK_WIDGET(s->progress), u->busy);
         if (u->busy) {
@@ -90,18 +100,15 @@ static gboolean apply_ui_update(gpointer data) {
     if (!u->busy) {
         app_state_unref(s);
     }
-    g_free(u->text);
-    g_free(u->log_text);
-    g_free(u);
     return G_SOURCE_REMOVE;
 }
 
 void ui_post_status(gpointer user_data, gboolean busy, const char *text, double fraction, const char *log_text) {
     UiUpdate *u = g_new0(UiUpdate, 1);
-    u->state = user_data;
+    u->state = app_state_ref(user_data);
     u->busy = busy;
     u->text = g_strdup(text);
     u->fraction = fraction;
     u->log_text = g_strdup(log_text);
-    g_idle_add(apply_ui_update, u);
+    g_idle_add_full(G_PRIORITY_DEFAULT_IDLE, apply_ui_update, u, ui_update_free);
 }

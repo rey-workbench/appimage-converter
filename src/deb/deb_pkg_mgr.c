@@ -16,19 +16,20 @@ void installed_pkg_free(InstalledPkg *p) {
 
 GPtrArray *deb_list_installed(void) {
     GPtrArray *list = g_ptr_array_new_with_free_func((GDestroyNotify)installed_pkg_free);
-    char *argv[] = {"dpkg-query", "-W", "-f=${Package}\t${Version}\t${Status}\t${Maintainer}\n", NULL};
+    char *argv[] = {"dpkg-query", "-W", "-f=${Package}\t${Version}\t${Status}\t${Maintainer}\t${Installed-Size}\n", NULL};
     char *out = NULL;
     if (g_spawn_sync(NULL, argv, NULL, G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL,
                      NULL, NULL, &out, NULL, NULL, NULL) && out) {
         char **lines = g_strsplit(out, "\n", -1);
         for (int i = 0; lines[i]; i++) {
-            char **cols = g_strsplit(lines[i], "\t", 4);
+            char **cols = g_strsplit(lines[i], "\t", 5);
             if (cols[0] && cols[1] && cols[2] && cols[3] &&
                 strcmp(cols[2], "install ok installed") == 0 &&
                 (strstr(cols[3], "app2deb") || strcmp(cols[3], "Local <root@localhost>") == 0)) {
                 InstalledPkg *p = g_new0(InstalledPkg, 1);
                 p->pkg = g_strdup(cols[0]);
                 p->ver = g_strdup(cols[1]);
+                p->size_kb = cols[4] ? g_ascii_strtoull(cols[4], NULL, 10) : 0;
                 g_ptr_array_add(list, p);
             }
             g_strfreev(cols);
