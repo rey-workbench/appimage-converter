@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=AppImage to DEB
+Comment=Convert AppImage packages to Debian .deb
+Exec=appimage2deb %f
+Icon=appimage2deb
+Terminal=false
+Type=Application
+Categories=Utility;System;
+MimeType=application/x-appimage;application/vnd.appimage;
+StartupWMClass=local.appimage2deb.gui
