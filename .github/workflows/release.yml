@@ -37,6 +37,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" *.deb \
+          ARCH=$(dpkg --print-architecture)
+          TAR="app2deb_${GITHUB_REF_NAME#v}_linux_${ARCH}.tar.gz"
+          tar -czf "$TAR" app2deb data/local.app2deb.gui.desktop data/app2deb.svg README.md
+          sha256sum *.deb "$TAR" > SHA256SUMS.txt
+          gh release create "${GITHUB_REF_NAME}" *.deb "$TAR" SHA256SUMS.txt \
             --title "${GITHUB_REF_NAME}" \
             --generate-notes

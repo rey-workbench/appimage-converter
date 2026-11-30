@@ -21,4 +21,4 @@ app2deb --cli [--no-install] [--pkg NAME] [--ver VER] [--out DIR] <file.AppImage
 
 Version is derived from git tags (`APP_VERSION` via `git describe --tags --always`).
 Pushing a `v*` tag (e.g. `v1.0.0`) triggers [release.yml](.github/workflows/release.yml)
-to build `app2deb_<version>_<arch>.deb` and publish a GitHub Release.
+to publish a GitHub Release with `.deb`, `.tar.gz`, and `SHA256SUMS.txt`.
