@@ -12,3 +12,17 @@ Section: utils
 Priority: optional
 Description: Convert AppImage packages to Debian .deb
 
+Package: appimage2deb
+Version: 1.0.7
+Architecture: amd64
+Maintainer: rey-workbench <noreply@github.com>
+Depends: libadwaita-1-0, libgtk-4-1
+Filename: ./appimage2deb_1.0.7_amd64.deb
+Size: 30924
+MD5sum: 7919125f1419f941ed22563a6fff8ca9
+SHA1: b7c898a621dccb4dd76cc5dee4abeaf6615176e4
+SHA256: 5f270e81f2db0384b0e0f4d36be8cc29070b17aadbac64efabb4d93d98ca75d7
+Section: utils
+Priority: optional
+Description: Convert AppImage packages to Debian .deb
+
