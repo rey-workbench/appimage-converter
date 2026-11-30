@@ -52,7 +52,7 @@ void ui_convert_on_run(GtkButton *btn, gpointer data) {
     AppState *s = data;
     const char *desc = gtk_editable_get_text(GTK_EDITABLE(s->desc_row));
     const char *cats = gtk_editable_get_text(GTK_EDITABLE(s->cat_row));
-    gboolean auto_install = gtk_switch_get_active(s->install_switch);
+    gboolean auto_install = adw_switch_row_get_active(s->install_switch);
     ui_convert_set_log(s, NULL);
 
     if (s->batch_files && s->batch_files->len > 1) {

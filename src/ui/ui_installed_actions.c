@@ -78,7 +78,12 @@ static void on_upd_clicked(GtkButton *btn, gpointer data) {
     (void)btn; PkgBtnCtx *c = data; ui_installed_pick_update(c->state, c->pkg);
 }
 
-static void add_row_btn(AppState *s, GtkWidget *row, const char *pkg, GtkWidget *btn, GCallback cb) {
+static void add_row_btn(AppState *s, GtkWidget *row, const char *pkg, const char *icon,
+                        const char *tip, const char *css, GCallback cb) {
+    GtkWidget *btn = gtk_button_new_from_icon_name(icon);
+    gtk_widget_add_css_class(btn, "flat");
+    if (css) gtk_widget_add_css_class(btn, css);
+    gtk_widget_set_tooltip_text(btn, tip);
     gtk_widget_set_valign(btn, GTK_ALIGN_CENTER);
     PkgBtnCtx *ctx = g_new0(PkgBtnCtx, 1); ctx->state = s; ctx->pkg = g_strdup(pkg);
     g_signal_connect_data(btn, "clicked", cb, ctx, on_pkg_ctx_free, 0);
@@ -87,13 +92,9 @@ static void add_row_btn(AppState *s, GtkWidget *row, const char *pkg, GtkWidget 
 
 void ui_installed_add_row_actions(AppState *s, GtkWidget *row, const char *pkg) {
     char *bin = g_strdup_printf("/usr/bin/%s", pkg);
-    if (g_file_test(bin, G_FILE_TEST_IS_EXECUTABLE)) {
-        GtkWidget *b = gtk_button_new_from_icon_name("media-playback-start-symbolic");
-        gtk_widget_set_tooltip_text(b, "Launch"); add_row_btn(s, row, pkg, b, G_CALLBACK(on_launch_clicked));
-    }
+    if (g_file_test(bin, G_FILE_TEST_IS_EXECUTABLE))
+        add_row_btn(s, row, pkg, "media-playback-start-symbolic", "Launch", NULL, G_CALLBACK(on_launch_clicked));
     g_free(bin);
-    GtkWidget *up = gtk_button_new_from_icon_name("software-update-available-symbolic");
-    gtk_widget_set_tooltip_text(up, "Update from AppImage"); add_row_btn(s, row, pkg, up, G_CALLBACK(on_upd_clicked));
-    GtkWidget *rm = gtk_button_new_with_label("Remove"); gtk_widget_add_css_class(rm, "destructive-action");
-    add_row_btn(s, row, pkg, rm, G_CALLBACK(on_uninstall_clicked));
+    add_row_btn(s, row, pkg, "software-update-available-symbolic", "Update from AppImage", NULL, G_CALLBACK(on_upd_clicked));
+    add_row_btn(s, row, pkg, "user-trash-symbolic", "Remove", "error", G_CALLBACK(on_uninstall_clicked));
 }

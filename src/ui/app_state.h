@@ -15,14 +15,14 @@ typedef struct {
     AdwEntryRow *desc_row;
     AdwEntryRow *cat_row;
     AdwActionRow *outdir_row;
-    GtkSwitch *install_switch;
+    AdwSwitchRow *install_switch;
     GtkProgressBar *progress;
     GtkLabel *status_label;
     GtkExpander *log_expander;
     GtkTextView *log_view;
     GtkButton *convert_btn;
     GtkListBox *installed_list;
-    GtkLabel *installed_empty;
+    GtkWidget *installed_empty;
     char *selected_file;
     GPtrArray *batch_files;
     char *selected_outdir;

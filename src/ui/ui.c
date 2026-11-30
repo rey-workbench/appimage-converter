@@ -33,8 +33,8 @@ static AppState *create_window(GtkApplication *app) {
     gtk_window_set_default_icon_name("appimage2deb");
     gtk_window_set_default_size(GTK_WINDOW(s->win), 480, 560);
     g_signal_connect(s->win, "destroy", G_CALLBACK(on_win_destroy), s);
-    GtkWidget *root = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
-    adw_application_window_set_content(s->win, root);
+    GtkWidget *tv = adw_toolbar_view_new();
+    adw_application_window_set_content(s->win, tv);
 
     s->stack = ADW_VIEW_STACK(adw_view_stack_new());
     adw_view_stack_add_titled_with_icon(s->stack, ui_convert_build_page(s), "convert", "Convert", "document-save-symbolic");
@@ -59,15 +59,17 @@ static AppState *create_window(GtkApplication *app) {
     g_signal_connect(banner, "button-clicked", G_CALLBACK(on_set_default_mime), NULL);
 
     GtkWidget *footer = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
-    gtk_widget_set_margin_start(footer, 20); gtk_widget_set_margin_end(footer, 20); gtk_widget_set_margin_bottom(footer, 14);
+    gtk_widget_set_margin_start(footer, 20); gtk_widget_set_margin_end(footer, 20);
+    gtk_widget_set_margin_top(footer, 6); gtk_widget_set_margin_bottom(footer, 10);
     s->progress = GTK_PROGRESS_BAR(gtk_progress_bar_new()); gtk_widget_set_visible(GTK_WIDGET(s->progress), FALSE);
     s->status_label = GTK_LABEL(gtk_label_new(""));
     gtk_label_set_xalign(s->status_label, 0.0); gtk_label_set_wrap(s->status_label, TRUE);
     gtk_widget_add_css_class(GTK_WIDGET(s->status_label), "dim-label");
     gtk_box_append(GTK_BOX(footer), GTK_WIDGET(s->progress)); gtk_box_append(GTK_BOX(footer), GTK_WIDGET(s->status_label));
-    gtk_widget_set_vexpand(GTK_WIDGET(s->stack), TRUE);
-    GtkWidget *parts[] = {header, GTK_WIDGET(banner), GTK_WIDGET(s->stack), footer};
-    for (guint i = 0; i < 4; i++) gtk_box_append(GTK_BOX(root), parts[i]);
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(tv), header);
+    adw_toolbar_view_add_top_bar(ADW_TOOLBAR_VIEW(tv), GTK_WIDGET(banner));
+    adw_toolbar_view_set_content(ADW_TOOLBAR_VIEW(tv), GTK_WIDGET(s->stack));
+    adw_toolbar_view_add_bottom_bar(ADW_TOOLBAR_VIEW(tv), footer);
     gtk_window_present(GTK_WINDOW(s->win));
     return s;
 }

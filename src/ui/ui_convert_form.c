@@ -48,6 +48,7 @@ static GtkWidget *build_options_group(AppState *s) {
     adw_preferences_row_set_title(ADW_PREFERENCES_ROW(s->outdir_row), "Output Folder (.deb)");
     adw_action_row_set_subtitle(s->outdir_row, "Same as AppImage folder");
     GtkWidget *dir_btn = gtk_button_new_from_icon_name("folder-open-symbolic");
+    gtk_widget_add_css_class(dir_btn, "flat");
     gtk_widget_set_valign(dir_btn, GTK_ALIGN_CENTER);
     g_signal_connect(dir_btn, "clicked", G_CALLBACK(ui_convert_on_pick_outdir), s);
     adw_action_row_add_suffix(s->outdir_row, dir_btn);
@@ -55,16 +56,12 @@ static GtkWidget *build_options_group(AppState *s) {
     GtkWidget *adv_rows[] = {GTK_WIDGET(s->desc_row), GTK_WIDGET(s->cat_row), GTK_WIDGET(s->outdir_row)};
     for (guint i = 0; i < 3; i++) adw_expander_row_add_row(ADW_EXPANDER_ROW(adv), adv_rows[i]);
 
-    GtkWidget *install_row = adw_action_row_new();
-    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(install_row), "Install Immediately");
-    adw_action_row_set_subtitle(ADW_ACTION_ROW(install_row), "Automatically run pkexec dpkg -i");
-    s->install_switch = GTK_SWITCH(gtk_switch_new());
-    gtk_switch_set_active(s->install_switch, TRUE);
-    gtk_widget_set_valign(GTK_WIDGET(s->install_switch), GTK_ALIGN_CENTER);
-    adw_action_row_add_suffix(ADW_ACTION_ROW(install_row), GTK_WIDGET(s->install_switch));
-    adw_action_row_set_activatable_widget(ADW_ACTION_ROW(install_row), GTK_WIDGET(s->install_switch));
+    s->install_switch = ADW_SWITCH_ROW(adw_switch_row_new());
+    adw_preferences_row_set_title(ADW_PREFERENCES_ROW(s->install_switch), "Install Immediately");
+    adw_action_row_set_subtitle(ADW_ACTION_ROW(s->install_switch), "Automatically run pkexec dpkg -i");
+    adw_switch_row_set_active(s->install_switch, TRUE);
 
-    GtkWidget *rows[] = {GTK_WIDGET(s->pkg_row), GTK_WIDGET(s->ver_row), adv, install_row};
+    GtkWidget *rows[] = {GTK_WIDGET(s->pkg_row), GTK_WIDGET(s->ver_row), adv, GTK_WIDGET(s->install_switch)};
     for (guint i = 0; i < 4; i++) adw_preferences_group_add(ADW_PREFERENCES_GROUP(group), rows[i]);
     return group;
 }
@@ -72,10 +69,13 @@ static GtkWidget *build_options_group(AppState *s) {
 GtkWidget *ui_convert_build_page(AppState *s) {
     GtkWidget *scroll = gtk_scrolled_window_new();
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroll), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_maximum_size(ADW_CLAMP(clamp), 540);
     GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 16);
     gtk_widget_set_margin_top(content, 18); gtk_widget_set_margin_bottom(content, 18);
-    gtk_widget_set_margin_start(content, 20); gtk_widget_set_margin_end(content, 20);
-    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), content);
+    gtk_widget_set_margin_start(content, 16); gtk_widget_set_margin_end(content, 16);
+    adw_clamp_set_child(ADW_CLAMP(clamp), content);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), clamp);
 
     s->log_expander = GTK_EXPANDER(gtk_expander_new("Build Log"));
     gtk_widget_set_visible(GTK_WIDGET(s->log_expander), FALSE);

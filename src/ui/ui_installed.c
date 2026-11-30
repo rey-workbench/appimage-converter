@@ -44,7 +44,8 @@ void ui_installed_refresh(AppState *s) {
         child = next;
     }
     GPtrArray *pkgs = deb_list_installed();
-    gtk_widget_set_visible(GTK_WIDGET(s->installed_empty), pkgs->len == 0);
+    gtk_widget_set_visible(s->installed_empty, pkgs->len == 0);
+    gtk_widget_set_visible(GTK_WIDGET(s->installed_list), pkgs->len > 0);
     for (guint i = 0; i < pkgs->len; i++) {
         InstalledPkg *p = g_ptr_array_index(pkgs, i);
         GtkWidget *row = adw_action_row_new();
@@ -70,30 +71,41 @@ static void on_refresh_clicked(GtkButton *btn, gpointer data) {
 }
 
 GtkWidget *ui_installed_build_page(AppState *s) {
+    GtkWidget *clamp = adw_clamp_new();
+    adw_clamp_set_maximum_size(ADW_CLAMP(clamp), 540);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
     gtk_widget_set_margin_top(box, 16); gtk_widget_set_margin_bottom(box, 16);
-    gtk_widget_set_margin_start(box, 20); gtk_widget_set_margin_end(box, 20);
+    gtk_widget_set_margin_start(box, 16); gtk_widget_set_margin_end(box, 16);
+    adw_clamp_set_child(ADW_CLAMP(clamp), box);
+
     GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *lbl = gtk_label_new("Installed .deb packages built by appimage2deb");
     gtk_widget_set_hexpand(lbl, TRUE); gtk_label_set_xalign(GTK_LABEL(lbl), 0.0);
     gtk_widget_add_css_class(lbl, "dim-label");
     GtkWidget *ref_btn = gtk_button_new_from_icon_name("view-refresh-symbolic");
+    gtk_widget_add_css_class(ref_btn, "flat");
+    gtk_widget_set_tooltip_text(ref_btn, "Refresh");
     g_signal_connect(ref_btn, "clicked", G_CALLBACK(on_refresh_clicked), s);
     gtk_box_append(GTK_BOX(top), lbl); gtk_box_append(GTK_BOX(top), ref_btn);
     gtk_box_append(GTK_BOX(box), top);
 
-    s->installed_empty = GTK_LABEL(gtk_label_new("No packages installed yet."));
-    gtk_widget_add_css_class(GTK_WIDGET(s->installed_empty), "dim-label");
-    gtk_box_append(GTK_BOX(box), GTK_WIDGET(s->installed_empty));
+    AdwStatusPage *sp = ADW_STATUS_PAGE(adw_status_page_new());
+    adw_status_page_set_icon_name(sp, "package-x-generic-symbolic");
+    adw_status_page_set_title(sp, "No Packages Installed");
+    adw_status_page_set_description(sp, "Converted AppImage packages will appear here.");
+    gtk_widget_set_vexpand(GTK_WIDGET(sp), TRUE);
+    s->installed_empty = GTK_WIDGET(sp);
+    gtk_box_append(GTK_BOX(box), s->installed_empty);
 
     GtkWidget *scroll = gtk_scrolled_window_new();
     gtk_widget_set_vexpand(scroll, TRUE);
     s->installed_list = GTK_LIST_BOX(gtk_list_box_new());
     gtk_widget_add_css_class(GTK_WIDGET(s->installed_list), "boxed-list");
+    gtk_widget_set_valign(GTK_WIDGET(s->installed_list), GTK_ALIGN_START);
     gtk_list_box_set_selection_mode(s->installed_list, GTK_SELECTION_NONE);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), GTK_WIDGET(s->installed_list));
     gtk_box_append(GTK_BOX(box), scroll);
 
     ui_installed_refresh(s);
-    return box;
+    return clamp;
 }
